@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#17121f">
-<title>Quiete · paesaggi sonori</title>
+<title>Quiete · suoni per rilassarsi</title>
+<meta name="description" content="Quiete crea dal vivo, nel browser, paesaggi sonori per rilassarsi, studiare e dormire: suoni della natura, musica che cambia nel tempo, voci eteree, campane tibetane e battiti binaurali. Gratis, senza registrazione.">
+<meta property="og:title" content="Quiete · suoni per rilassarsi">
+<meta property="og:description" content="Paesaggi sonori che cambiano nel tempo, creati dal vivo nel browser. Gratis, senza registrazione.">
 <style>
 :root{
   --bg:#17121f; --panel:#251d33; --panel2:#2f2541; --panel3:#382c4d; --line:#43375a;
@@ -134,6 +137,7 @@ h1,h2,h3{font-weight:700;margin:0;letter-spacing:-.01em}
 .more[open] > .ctl-grid{animation:cardIn .35s var(--spring) both}
 .ctl-grid.one{grid-template-columns:1fr}
 .mixer{margin-top:4px}
+.bath-head{margin-top:8px}
 .mixer .chips{margin:10px 0 12px}
 .chip.pick{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 6px}
 .chip.pick .stk{width:24px;height:24px}
@@ -272,7 +276,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
       <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="#c3a6ee" stroke-width="2" opacity=".5"/><circle class="b" cx="18" cy="18" r="11" fill="#c3a6ee"/><circle cx="18" cy="18" r="5" fill="#e7aac6"/></svg>
       <div>
       <h1>Quiete</h1>
-      <p>Paesaggi sonori a strati, generati nel browser · versione 6</p>
+      <p>Suoni per rilassarti, studiare e dormire, creati dal vivo nel tuo browser</p>
       </div>
     </div>
     <div class="transport">
@@ -293,8 +297,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
 
   <main class="workspace" id="workspace">
     <section class="moods" aria-labelledby="mood-title">
-      <div class="moods-head"><h2 id="mood-title">Come vuoi sentirti?</h2><p class="hint">Tocca un'atmosfera: parte subito, poi puoi cambiarla come vuoi.</p></div>
+      <div class="moods-head"><h2 id="mood-title">Come vuoi sentirti?</h2><p class="hint">Tocca un'atmosfera: parte subito e puoi cambiarla come vuoi. In cuffia è ancora più avvolgente.</p></div>
       <div class="mood-list" id="mood-list"></div>
+      <div class="moods-head bath-head"><h2>In vasca o in doccia</h2><p class="hint">Acqua, voci morbide e tempi lenti. Appoggia il telefono lontano dall'acqua e ascolta dall'altoparlante: per questo qui non ci sono battiti binaurali, che funzionano solo in cuffia.</p></div>
+      <div class="mood-list" id="bath-list"></div>
       <details class="box mixer" id="mixer">
         <summary>Mescola atmosfere</summary>
         <p class="hint">Scegli due o tre atmosfere e uniscile in una sola. "A turno" le fa suonare tutte, ma una alla volta prevale e poi lascia piano il posto all'altra: il suono cambia di continuo, come un lungo video rilassante.</p>
@@ -339,7 +345,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
     <details class="box" open id="box-music">
       <summary>Musica ed evoluzione</summary>
       <div class="ctl-grid one" id="music-ctl"></div>
-      <p class="hint">Tempo e tonalità valgono per ritmo, coro, flauto e kalimba, che seguono gli stessi accordi. Il giro di accordi cambia da solo ogni 16 battute. "Evoluzione" fa cambiare piano volume e colore degli strati con "Cambia nel tempo" attivo, così l'ascolto non è mai uguale. "Ambiente" è il riverbero comune che mette tutti i suoni nello stesso spazio.</p>
+      <p class="hint">Tempo e tonalità valgono per ritmo, coro, flauto, kalimba e voce eterea, che seguono gli stessi accordi. Il giro di accordi cambia da solo ogni 16 battute. "Evoluzione" fa cambiare piano volume e colore degli strati con "Cambia nel tempo" attivo, così l'ascolto non è mai uguale. "Ambiente" è il riverbero comune che mette tutti i suoni nello stesso spazio.</p>
     </details>
 
     <details class="box" open id="box-phases">
@@ -371,10 +377,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
       <div class="row wav-actions" id="wav-actions">
         <button class="btn primary" id="wav-save" type="button">Salva il file</button>
       </div>
-      <p class="hint">Se non succede nulla, apri questa pagina direttamente in Safari o Chrome: l'anteprima dentro alcune app blocca il salvataggio dei file.</p>
+      <p class="hint">Su iPhone e iPad il pulsante apre il menu Condividi: scegli "Salva su File" oppure l'app in cui vuoi ascoltarlo.</p>
     </details>
 
-    <p class="info">Versione 6. Quiete è uno strumento per l'ascolto e non fa affermazioni mediche o terapeutiche. I battiti binaurali funzionano solo in cuffia; i toni isocronici si possono ascoltare anche dagli altoparlanti. Tieni il volume basso.</p>
+    <p class="info">Quiete è gratuita e non chiede registrazione. Tutti i suoni sono creati sul momento dal tuo dispositivo e le composizioni che salvi restano solo nel tuo browser: nulla viene inviato a un server.</p>
+    <p class="info">È uno strumento per l'ascolto e non fa affermazioni mediche o terapeutiche. I battiti binaurali funzionano solo in cuffia. Tieni il volume basso, soprattutto in cuffia e se ti addormenti ascoltando.</p>
   </aside>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -431,6 +438,8 @@ const MODULES = {
   choir:      { send: 0.45, group: 'Musica', name: 'Coro etereo',  desc: 'Voci lontane che seguono gli accordi', color: '#c9b2f5', volume: 0.35, cutoff: 9000,  params: { vowel: 'mix', register: 'misto', move: 0.5 } },
   flute:      { send: 0.4,  group: 'Musica', name: 'Flauto del vento', desc: 'Melodie sempre nuove, con eco',  color: '#9ee0c8', volume: 0.35, cutoff: 12000, params: { density: 0.5, echo: 0.4, timbre: 'flauto' } },
   kalimba:    { send: 0.3,  group: 'Musica', name: 'Kalimba',      desc: 'Arpeggi leggeri, ottimi per studiare', color: '#ffd29a', volume: 0.35, cutoff: 12000, params: { density: 0.5, octave: 'medio' } },
+  voice:      { send: 0.5,  group: 'Musica', name: 'Voce eterea',  desc: 'Vocalizzi e sussurri lontani', color: '#f2b8d8', volume: 0.3, cutoff: 11000, params: { style: 'canto', voice: 'femminile', density: 0.5, echo: 0.5 } },
+  drips:      { send: 0.3,  group: 'Natura', name: 'Gocce',        desc: 'Gocce in un bagno o in una grotta', color: '#a8d8f0', volume: 0.35, cutoff: 12000, params: { density: 0.4, room: 'bagno' } },
   binaural:   { send: 0, group: 'Toni', name: 'Battito binaurale', desc: 'Un tono per orecchio, serve la cuffia', color: '#b79ce0', volume: 0.45, cutoff: 4000,  params: { carrier: 200, beat: 6, follow: true } },
   isochronic: { send: 0.1, group: 'Toni', name: 'Toni isocronici',   desc: 'Tono pulsato, anche senza cuffia',      color: '#a9bdf2', volume: 0.3,  cutoff: 3000,  params: { tone: 220, beat: 10, follow: true } },
   puretone:   { send: 0.3, group: 'Toni', name: 'Frequenze', desc: 'Toni puri: 432, 528, 473 Hz…', color: '#f2bcd4', volume: 0.25, cutoff: 12000, params: { freq: 432, timbre: 'morbido' } },
@@ -470,6 +479,17 @@ const PARAM_UI = {
     { k: 'density', label: 'Quante frasi', min: 0, max: 1, step: 0.01, fmt: fmtPct },
     { k: 'echo', label: 'Eco', min: 0, max: 1, step: 0.01, fmt: fmtPct },
     { k: 'timbre', type: 'seg', label: 'Timbro', options: [['flauto', 'Flauto'], ['shaku', 'Shakuhachi']] }
+  ],
+  voice: [
+    { k: 'style', type: 'seg', label: 'Stile', options: [['canto', 'Canto'], ['sussurri', 'Sussurri'], ['entrambi', 'Entrambi']] },
+    { k: 'voice', type: 'seg', label: 'Voce', options: [['femminile', 'Femminile'], ['maschile', 'Maschile']] },
+    { k: 'density', label: 'Quante frasi', min: 0, max: 1, step: 0.01, fmt: fmtPct },
+    { k: 'echo', label: 'Eco', min: 0, max: 1, step: 0.01, fmt: fmtPct },
+    { type: 'note', text: 'Voci sintetizzate, senza parole: vocalizzi lenti a più voci e sussurri lontani, ispirati al pop ambient degli anni Novanta.' }
+  ],
+  drips: [
+    { k: 'density', label: 'Quante gocce', min: 0, max: 1, step: 0.01, fmt: fmtPct },
+    { k: 'room', type: 'seg', label: 'Ambiente', options: [['bagno', 'Bagno'], ['grotta', 'Grotta']] }
   ],
   kalimba: [
     { k: 'density', label: 'Quante note', min: 0, max: 1, step: 0.01, fmt: fmtPct },
@@ -1239,6 +1259,127 @@ const BUILDERS = {
     A.setParam = (k, L2) => {
       A.L = L2;
       if (k === 'echo') smoothSet(wet.gain, L2.params.echo * 0.6, ctx.currentTime, 0.2); else A.cancelFuture(false);
+    };
+  },
+
+  voice(ctx, L, A, t, eng) {
+    const sr = ctx.sampleRate, white = getNoise(sr, 'white');
+    const bus = new GainNode(ctx, { gain: 1 }); bus.connect(A.input);
+    const dl = new DelayNode(ctx, { delayTime: 0.75 * 60 / comp.music.bpm, maxDelayTime: 2 });
+    const fb = new GainNode(ctx, { gain: 0.35 }), dlp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 3000 });
+    const wet = new GainNode(ctx, { gain: L.params.echo * 0.55 });
+    bus.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(A.input);
+    // formanti (F1, F2, F3) delle vocali, voce femminile e maschile
+    const FORM = {
+      femminile: { a: [850, 1220, 2810], o: [590, 920, 2710], u: [370, 950, 2670], e: [600, 2250, 2900] },
+      maschile:  { a: [730, 1090, 2440], o: [570, 840, 2410], u: [300, 870, 2240], e: [530, 1840, 2480] }
+    };
+    const VOW = ['a', 'o', 'u', 'e', 'a', 'o'];
+    A.busyUntil = 0;
+    // canto: una o due voci, legato lento con portamento, vibrato che arriva dopo l'attacco, respiro nel suono
+    const sing = bar => {
+      const P = A.L.params, fem = P.voice === 'femminile', beat = bar.dur / 4, F = FORM[P.voice];
+      const base = (fem ? 67 : 55) + bar.key, pent = PENTA[bar.mode], notes = [];
+      for (let o = 0; o < 2; o++) pent.forEach(x => notes.push(base + 12 * o + x));
+      let idx = 1 + Math.floor(Math.random() * 4);
+      const n = 2 + Math.floor(Math.random() * 4), motif = [];
+      for (let i = 0; i < n; i++) { idx = clamp(idx + [-2, -1, 0, 1, 1, 2][Math.floor(Math.random() * 6)], 0, notes.length - 3); motif.push({ step: idx, dur: [1, 1.5, 2, 2, 3][Math.floor(Math.random() * 5)], v: VOW[Math.floor(Math.random() * VOW.length)] }); }
+      const start = bar.t + beat * [0, 0.5, 1][Math.floor(Math.random() * 3)];
+      const harm = Math.random() < 0.5 ? [0, 2] : [0];
+      const nodes = [];
+      let end = start;
+      harm.forEach((h, hi) => {
+        const amp = hi ? 0.1 : 0.15;
+        const src = new OscillatorNode(ctx, { type: 'sawtooth', frequency: mtof(notes[motif[0].step + h]) });
+        const glp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: fem ? 3200 : 2400, Q: 0.5 });
+        const vib = new OscillatorNode(ctx, { type: 'sine', frequency: rnd(4.8, 5.6) }), vd = new GainNode(ctx, { gain: 0 });
+        vib.connect(vd); vd.connect(src.detune);
+        const br = new AudioBufferSourceNode(ctx, { buffer: white, loop: true }), bhp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 1400 }), bg = new GainNode(ctx, { gain: fem ? 0.22 : 0.15 });
+        br.connect(bhp); bhp.connect(bg);
+        const vg = new GainNode(ctx, { gain: 0 }), pan = new StereoPannerNode(ctx, { pan: hi ? 0.35 : -0.15 });
+        vg.connect(pan); pan.connect(bus);
+        src.connect(glp);
+        const forms = [[1, 9], [0.45, 11], [0.2, 13]].map(([g, q], i) => {
+          const f = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: F[motif[0].v][i], Q: q }), fg = new GainNode(ctx, { gain: g * 3 });
+          glp.connect(f); bg.connect(f); f.connect(fg); fg.connect(vg); return f;
+        });
+        let tm = start + hi * 0.06;
+        vg.gain.setValueAtTime(0, tm); vd.gain.setValueAtTime(0, tm);
+        motif.forEach((nn, i) => {
+          const d = nn.dur * beat, f = mtof(notes[nn.step + h]);
+          if (i > 0) { src.frequency.setTargetAtTime(f, tm, 0.07); forms.forEach((fl, k) => fl.frequency.setTargetAtTime(F[nn.v][k], tm, 0.12)); }
+          vg.gain.linearRampToValueAtTime(i === 0 ? amp : amp * 0.85, tm + (i === 0 ? 0.35 : 0.12));
+          vg.gain.linearRampToValueAtTime(amp, tm + Math.max(0.36, d * 0.5));
+          vd.gain.linearRampToValueAtTime(0, tm + 0.3);
+          vd.gain.linearRampToValueAtTime(16, tm + Math.max(0.31, Math.min(d, 1.2)));
+          tm += d;
+        });
+        vg.gain.linearRampToValueAtTime(0, tm + 0.8);
+        const stop = tm + 0.9;
+        src.start(start); src.stop(stop); vib.start(start); vib.stop(stop); br.start(start, Math.random() * 7); br.stop(stop);
+        nodes.push(src, vib, br); end = Math.max(end, stop);
+      });
+      A.busyUntil = end;
+      return { time: start, end: end + 3, nodes };
+    };
+    // sussurri: rumore filtrato come sillabe, senza parole, lontano e spostato a destra o a sinistra
+    const whisper = bar => {
+      const F = FORM[A.L.params.voice];
+      const n = new AudioBufferSourceNode(ctx, { buffer: white, loop: true });
+      const pan = new StereoPannerNode(ctx, { pan: rnd(-0.75, 0.75) }), g = new GainNode(ctx, { gain: 0 });
+      const f1 = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 700, Q: 3 }), f2 = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 1500, Q: 4 });
+      const hs = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 5000 }), hg = new GainNode(ctx, { gain: 0 });
+      n.connect(f1); n.connect(f2); f1.connect(g); f2.connect(g); n.connect(hs); hs.connect(hg); hg.connect(pan); g.connect(pan); pan.connect(bus);
+      let tm = bar.t + rnd(0, bar.dur * 0.5);
+      const start = tm, syl = 4 + Math.floor(Math.random() * 7), amp = 3.2;
+      g.gain.setValueAtTime(0, tm); hg.gain.setValueAtTime(0, tm);
+      for (let i = 0; i < syl; i++) {
+        const d = rnd(0.08, 0.22), v = F[VOW[Math.floor(Math.random() * 4)]];
+        f1.frequency.setTargetAtTime(v[0], tm, 0.01); f2.frequency.setTargetAtTime(v[1], tm, 0.01);
+        if (Math.random() < 0.35) { hg.gain.linearRampToValueAtTime(amp * 0.05, tm + 0.02); hg.gain.linearRampToValueAtTime(0, tm + 0.07); }
+        g.gain.linearRampToValueAtTime(amp * rnd(0.6, 1), tm + 0.03);
+        g.gain.linearRampToValueAtTime(0, tm + d);
+        tm += d + rnd(0.03, 0.12);
+      }
+      n.start(start, Math.random() * 7); n.stop(tm + 0.1);
+      return { time: start, end: tm + 3, nodes: [n] };
+    };
+    barScheduler(ctx, eng, A, bar => {
+      const P = A.L.params, out = [];
+      if ((P.style === 'canto' || P.style === 'entrambi') && bar.t >= A.busyUntil + bar.dur * 0.5 && Math.random() < 0.15 + P.density * 0.55) out.push(sing(bar));
+      if ((P.style === 'sussurri' || P.style === 'entrambi') && Math.random() < 0.1 + P.density * 0.35) out.push(whisper(bar));
+      return out;
+    });
+    A.onCancel = () => { A.busyUntil = 0; };
+    A.onMusic = () => smoothSet(dl.delayTime, 0.75 * 60 / comp.music.bpm, ctx.currentTime, 0.5);
+    A.setParam = (k, L2) => { A.L = L2; if (k === 'echo') smoothSet(wet.gain, L2.params.echo * 0.55, ctx.currentTime, 0.2); else A.cancelFuture(false); };
+  },
+
+  drips(ctx, L, A) {
+    const sr = ctx.sampleRate, P = L.params;
+    const bus = new GainNode(ctx, { gain: 1 });
+    const dry = new GainNode(ctx, { gain: 0.6 }); bus.connect(dry); dry.connect(A.input);
+    const small = new ConvolverNode(ctx, { buffer: getIR(sr) }), big = new ConvolverNode(ctx, { buffer: getHall(sr) });
+    const ws = new GainNode(ctx, { gain: P.room === 'bagno' ? 0.7 : 0 }), wb = new GainNode(ctx, { gain: P.room === 'grotta' ? 1.1 : 0 });
+    bus.connect(small); small.connect(ws); ws.connect(A.input); bus.connect(big); big.connect(wb); wb.connect(A.input);
+    // goccia: sinusoide che sale di tono in pochi millisecondi (la bolla che risuona) e si spegne subito
+    const drip = (tm, nodes) => {
+      const f0 = 700 * Math.pow(2, Math.random() * 1.6), o = new OscillatorNode(ctx, { type: 'sine', frequency: f0 });
+      const g = new GainNode(ctx, { gain: 0 }), pan = new StereoPannerNode(ctx, { pan: rnd(-0.5, 0.5) });
+      o.connect(g); g.connect(pan); pan.connect(bus);
+      o.frequency.setValueAtTime(f0, tm); o.frequency.linearRampToValueAtTime(f0 * rnd(1.5, 2.1), tm + rnd(0.025, 0.05));
+      g.gain.setValueAtTime(0, tm); g.gain.linearRampToValueAtTime(rnd(0.12, 0.3), tm + 0.002); g.gain.setTargetAtTime(0, tm + 0.002, rnd(0.02, 0.045));
+      o.start(tm); o.stop(tm + 0.3); nodes.push(o);
+    };
+    eventScheduler(ctx, A, time => {
+      const nodes = []; drip(time, nodes);
+      if (Math.random() < 0.2) drip(time + rnd(0.08, 0.3), nodes);   // a volte una seconda goccia subito dopo
+      return { nodes, dur: 0.8 };
+    }, () => expInterval(0.4 + (1 - A.L.params.density) * 3, 0.15, 8), () => rnd(0.3, 1.5));
+    A.setParam = (k, L2) => {
+      A.L = L2; const now = ctx.currentTime;
+      if (k === 'room') { smoothSet(ws.gain, L2.params.room === 'bagno' ? 0.7 : 0, now, 0.3); smoothSet(wb.gain, L2.params.room === 'grotta' ? 1.1 : 0, now, 0.3); }
+      else A.cancelFuture(false);
     };
   },
 
@@ -2047,6 +2188,8 @@ function layerSummaryBase(L, beat) {
     case 'groove': return `${comp.music.bpm} bpm · energia ${fmtPct(P.energy)}` + (P.bass ? ' · basso' : '');
     case 'choir': return { a: 'vocale A', o: 'vocale O', u: 'vocale U', mix: 'vocali che cambiano' }[P.vowel] + ' · voci ' + { basso: 'gravi', misto: 'miste', alto: 'acute' }[P.register];
     case 'flute': return (P.timbre === 'shaku' ? 'shakuhachi' : 'flauto') + ' · eco ' + fmtPct(P.echo);
+    case 'voice': return { canto: 'canto', sussurri: 'sussurri', entrambi: 'canto e sussurri' }[P.style] + ' · voce ' + P.voice;
+    case 'drips': return (P.room === 'grotta' ? 'grotta' : 'bagno') + ' · gocce ' + fmtPct(P.density);
     case 'kalimba': return 'registro ' + { basso: 'grave', medio: 'medio', alto: 'acuto' }[P.octave] + ' · note ' + fmtPct(P.density);
     case 'puretone': return `${fmtN(P.freq, 0)} Hz · ${{ puro: 'puro', morbido: 'morbido', cristallo: 'cristallo' }[P.timbre]}`;
     case 'bowls': return `ciotole ${{ grave: 'grandi', medio: 'medie', acuto: 'piccole' }[P.set]} · ${fmtN(P.density, 1)} colpi/min` + (P.sing ? ' · canto' : '');
@@ -2226,8 +2369,8 @@ function renderLibrary() {
   });
 }
 function renderPresets() {
-  const list = $('#mood-list');
   PRESETS.forEach(p => {
+    const list = $(p.cat === 'bagno' ? '#bath-list' : '#mood-list');
     const b = el('button', 'preset mood'); b.type = 'button';
     b.style.background = `linear-gradient(135deg, ${p.grad[0]}, ${p.grad[1]})`;
     b.append(stickerSVG(p.icon, 52), el('b', null, p.name), el('small', null, p.desc));
@@ -2449,6 +2592,8 @@ const GLYPHS = {
   groove: [['s', 'M-8-11l5 6.5', D, 1.8], ['s', 'M8-11l-5 6.5', D, 1.8], ['o', -8, -11, 1.3, Y, D, 0.7], ['o', 8, -11, 1.3, Y, D, 0.7], ['p', 'M-8.5-2v7.5c0 2.2 3.8 3.8 8.5 3.8s8.5-1.6 8.5-3.8V-2', PK, D, 1.1], ['e', 0, -2, 8.5, 3.2, W, D, 1.1], ['s', 'M-8.5 2.5l2.8 3 2.8-3 2.9 3 2.8-3 2.8 3 2.9-3', D, 0.9]],
   choir: [['e', 0, -9, 5, 1.6, 'none', Y, 1.4], ['o', -0.5, 1.5, 8, LI, D, 1.1], ['face', -0.5, 2, 0.9, 'sing'], ['o', 8.2, -5, 1.7, Y, D, 0.8], ['s', 'M9.8-5v-6l2.4 1', D, 1.2], ['o', -9.5, -6, 1.3, W, D, 0.7]],
   flute: [[-9, 18], [-5.4, 15.5], [-1.8, 13], [1.8, 10.5], [5.4, 8.5]].map(([x, h]) => ['p', `M${x} -8h3.2v${h - 4}a1.6 1.6 0 0 1-3.2 0z`, WD, D, 1]).concat([['p', 'M-10-4h18.4v2.6h-18.4z', PK, D, 0.9], ['s', 'M7.5-11c1.5-1.5 3 0 4.5-1.5', W, 1.3]]),
+  voice: [['s', 'M-8-4c-3 4-2 9 1 12M8-4c3 4 2 9-1 12', PK, 2.2], ['o', 0, 0, 7.5, LI, D, 1.1], ['face', 0, 0.6, 0.85, 'sing'], ['s', 'M-7.5-3c2-6 13-6 15 0', D, 1.4], ['o', 9.5, -7, 1.5, Y, D, 0.7], ['s', 'M10.9-7v-4.5l2 .8', D, 1.1], ['p', star(-9.5, -8, 2.2), W, D, 0.6]],
+  drips: [['p', 'M-10-8h8.5a4.5 4.5 0 0 1 4.5 4.5v2.5h-4v-2.5a.5.5 0 0 0-.5-.5H-10z', W, D, 1.1], ['s', 'M-6-8v-3M-8.5-11h5', D, 1.6], ['p', drop(1, 5.5, 1.3), BL, D, 1], ['e', 1, 10, 6, 1.6, 'none', W, 1.2], ['o', 0, 4.6, 0.6, W]],
   kalimba: [['p', 'M-7.5-9.5h15a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-15a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z', WD, D, 1.1], ['s', 'M-5.6-8v5M-2.8-8v8M0-8v10M2.8-8v8M5.6-8v5', W, 1.4], ['s', 'M-7.5-6h15', D, 1.4], ['o', 0, 6, 2.3, D], ['o', -5.5, 7, 1, PK]]
 };
 function faceMarkup(x, y, k, mood) {
@@ -2817,7 +2962,34 @@ const PRESETS = [
       mk('groove', { volume: 0.36, params: { energy: 0.5, swing: 0.12, bass: true } }),
       mk('choir', { volume: 0.3, params: { vowel: 'mix', register: 'misto', move: 0.6 } }),
       mk('flute', { volume: 0.26, params: { density: 0.45, echo: 0.45, timbre: 'flauto' }, space: { angle: 50, dist: 0.5 } }),
-      mk('wind', { volume: 0.22, params: { gusts: 0.5 }, space: { angle: -90, dist: 0.8, rotate: true, period: 50, dir: 1 } })
+      mk('wind', { volume: 0.22, params: { gusts: 0.5 }, space: { angle: -90, dist: 0.8, rotate: true, period: 50, dir: 1 } }),
+      mk('voice', { volume: 0.2, params: { style: 'sussurri', voice: 'femminile', density: 0.35, echo: 0.6 }, space: { angle: 120, dist: 0.7, rotate: true, period: 40, dir: -1 } })
+    ] }) },
+  { name: 'Bagno caldo', cat: 'bagno', icon: 'drips', grad: ['#ffd6c2', '#d7c4fb'], desc: 'Gocce in un bagno, voci basse, ciotole', build: () => ({
+    name: 'Bagno caldo', session: { minutes: 30, fadeIn: 20, fadeOut: 120 }, phases: [],
+    music: { bpm: 60, key: 5, mode: 'major' }, evolve: 0.5, ambience: 0.7,
+    layers: [
+      mk('drips', { volume: 0.35, params: { density: 0.4, room: 'bagno' }, space: { angle: 40, dist: 0.5 } }),
+      mk('choir', { volume: 0.2, params: { vowel: 'u', register: 'basso', move: 0.3 } }),
+      mk('bowls', { volume: 0.24, params: { set: 'grave', density: 0.8, sing: true, reverb: 0.5 }, space: { angle: -50, dist: 0.6, rotate: true, period: 80, dir: 1 } }),
+      mk('noise', { volume: 0.08, cutoff: 500, params: { color: 'brown' } })
+    ] }) },
+  { name: 'Doccia rigenerante', cat: 'bagno', icon: 'stream', grad: ['#bfe7ff', '#b6efdc'], desc: 'Acqua che scroscia, kalimba e uccelli', build: () => ({
+    name: 'Doccia rigenerante', session: { minutes: 15, fadeIn: 8, fadeOut: 45 }, phases: [],
+    music: { bpm: 76, key: 7, mode: 'major' }, evolve: 0.45, ambience: 0.5,
+    layers: [
+      mk('rain', { volume: 0.4, params: { heavy: 0.55, tone: 0.6, drops: 0.45 } }),
+      mk('kalimba', { volume: 0.22, params: { density: 0.4, octave: 'alto' }, space: { angle: -30, dist: 0.4 } }),
+      mk('birds', { volume: 0.2, params: { density: 8 }, space: { angle: 70, dist: 0.7 } })
+    ] }) },
+  { name: 'Spa', cat: 'bagno', icon: 'voice', grad: ['#f5c8e2', '#b6efdc'], desc: 'Voce eterea, gocce in grotta, onde lente', build: () => ({
+    name: 'Spa', session: { minutes: 40, fadeIn: 20, fadeOut: 150 }, phases: [],
+    music: { bpm: 60, key: 2, mode: 'minor' }, evolve: 0.55, ambience: 0.7,
+    layers: [
+      mk('voice', { volume: 0.28, params: { style: 'canto', voice: 'femminile', density: 0.4, echo: 0.5 } }),
+      mk('drips', { volume: 0.25, params: { density: 0.3, room: 'grotta' }, space: { angle: -70, dist: 0.6 } }),
+      mk('waves', { volume: 0.25, params: { depth: 0.5 }, space: { angle: 160, dist: 0.7, rotate: true, period: 90, dir: 1 } }),
+      mk('flute', { volume: 0.18, params: { density: 0.25, echo: 0.55, timbre: 'shaku' }, space: { angle: 60, dist: 0.5 } })
     ] }) },
   { name: 'Meditazione', icon: 'bells', grad: ['#ffe6a6', '#d7c4fb'], desc: 'Theta a 6 Hz, drone e campane rade', build: () => ({
     name: 'Meditazione', session: { minutes: 20, fadeIn: 30, fadeOut: 90 }, phases: [],

@@ -1,6 +1,6 @@
 # Quiete
 
-Web app per comporre e ascoltare paesaggi sonori rilassanti: battiti binaurali, toni isocronici, frequenze come 432 Hz, rumori colorati, suoni della natura, campane tibetane e moduli musicali generativi (ritmo, coro, flauto, kalimba) che cambiano nel tempo.
+Web app per comporre e ascoltare paesaggi sonori rilassanti: battiti binaurali, toni isocronici, frequenze come 432 Hz, rumori colorati, suoni della natura, gocce d'acqua, campane tibetane, voci eteree sintetizzate e moduli musicali generativi (ritmo, coro, flauto, kalimba) che cambiano nel tempo.
 
 L'audio è generato interamente nel browser con la Web Audio API. Non ci sono file audio né dipendenze esterne: tutto sta in `index.html`.
 
@@ -8,8 +8,9 @@ L'audio è generato interamente nel browser con la Web Audio API. Non ci sono fi
 
 1. Apri il sito e scegli un'atmosfera in "Come vuoi sentirti?": parte subito.
 2. Aggiungi o togli suoni dalla libreria dei moduli, trascinandoli o toccandoli.
-3. In "Mescola atmosfere" puoi unire due o tre atmosfere, insieme oppure a turno.
-4. Le composizioni si salvano nel browser e si possono esportare in JSON o come file audio WAV.
+3. "In vasca o in doccia" raccoglie atmosfere pensate per il bagno, da ascoltare dall'altoparlante.
+4. In "Mescola atmosfere" puoi unire due o tre atmosfere, insieme oppure a turno.
+5. Le composizioni si salvano nel browser e si possono esportare in JSON o come file audio WAV.
 
 Per i battiti binaurali serve la cuffia.
 
