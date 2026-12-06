@@ -801,6 +801,22 @@ function makeCricket(sr, c) {
   return buf;
 }
 function cached(key, make) { if (!bufCache.has(key)) bufCache.set(key, make()); return bufCache.get(key); }
+// Forme d'onda più naturali dei classici dente di sega e triangolo: armonici che calano dolcemente
+const softWaves = new WeakMap();
+function softWave(ctx, kind) {
+  let m = softWaves.get(ctx); if (!m) { m = {}; softWaves.set(ctx, m); }
+  if (m[kind]) return m[kind];
+  const N = 48, real = new Float32Array(N), imag = new Float32Array(N);
+  for (let n = 1; n < N; n++) {
+    let a = 0;
+    if (kind === 'glottal') a = Math.pow(n, -1.45) * (n % 2 ? 1 : 0.8);   // come il suono delle corde vocali
+    else if (kind === 'warm') a = n === 1 ? 1 : 0.9 * Math.pow(n, -2.2);
+    else if (kind === 'bright') a = Math.pow(n, -1.3) * Math.exp(-n / 30);
+    else if (kind === 'flute') a = [0, 1, 0.13, 0.05, 0.02, 0.01][n] || 0;
+    imag[n] = a;
+  }
+  return (m[kind] = new PeriodicWave(ctx, { real, imag }));
+}
 const cosWaves = new WeakMap();
 function cosWave(ctx) {
   let w = cosWaves.get(ctx);
@@ -865,8 +881,11 @@ class Engine {
     this.session = new GainNode(ctx, { gain: 0 });
     this.master = new GainNode(ctx, { gain: master });
     this.limiter = new DynamicsCompressorNode(ctx, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.2 });
+    // tono generale: un filo di calore sui bassi e un po' meno asprezza sugli acuti
+    this.warm = new BiquadFilterNode(ctx, { type: 'lowshelf', frequency: 140, gain: 1.5 });
+    this.soft = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 9000, gain: -2.5 });
     this.bus.connect(this.session); this.session.connect(this.master);
-    this.master.connect(this.limiter); this.limiter.connect(ctx.destination);
+    this.master.connect(this.warm); this.warm.connect(this.soft); this.soft.connect(this.limiter); this.limiter.connect(ctx.destination);
     // ambiente comune: un riverbero lungo e scuro che mette tutti i suoni nello stesso spazio
     this.verbIn = new GainNode(ctx, { gain: 1 });
     this.verb = new ConvolverNode(ctx, { buffer: getHall(ctx.sampleRate) });
@@ -1161,9 +1180,11 @@ const BUILDERS = {
     const P = L.params;
     const FORM = { a: [800, 1150, 2900], o: [450, 800, 2830], u: [325, 700, 2700], e: [400, 1700, 2600] };
     const REG = { basso: 43, misto: 48, alto: 57 }, regScale = r => r === 'alto' ? 1.18 : r === 'misto' ? 1.06 : 1;
-    const bank = new GainNode(ctx, { gain: 1 }), out = new GainNode(ctx, { gain: 2.4 });
+    const bank = new GainNode(ctx, { gain: 1 }), out = new GainNode(ctx, { gain: 2.6 });
     out.connect(A.input);
-    A.form = [[1, 7], [0.5, 9], [0.22, 12]].map(([g, q], i) => {
+    const breath = loopSource(ctx, A, 'white'), bhp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 1200 }), bg = new GainNode(ctx, { gain: 0.05 });
+    breath.g.connect(bhp); bhp.connect(bg); bg.connect(bank);   // aria nelle voci
+    A.form = [[1, 6], [0.5, 8], [0.22, 10]].map(([g, q], i) => {
       const f = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: FORM.a[i] * regScale(P.register), Q: q });
       const fg = new GainNode(ctx, { gain: g }); bank.connect(f); f.connect(fg); fg.connect(out); return f;
     });
@@ -1174,9 +1195,11 @@ const BUILDERS = {
       const vg = new GainNode(ctx, { gain: 0.11 }); vg.connect(bank);
       const vib = new OscillatorNode(ctx, { type: 'sine', frequency: rnd(4.4, 5.6) }), vd = new GainNode(ctx, { gain: 9 });
       vib.connect(vd); vib.start(t); A.sources.push(vib);
+      const drift = new OscillatorNode(ctx, { type: 'sine', frequency: rnd(0.07, 0.17) }), dr = new GainNode(ctx, { gain: 5 });   // un cantante non è mai perfettamente intonato
+      drift.connect(dr); drift.start(t); A.sources.push(drift);
       const oscs = [-6, 6].map(c => {
-        const o = new OscillatorNode(ctx, { type: 'sawtooth', frequency: mtof(m), detune: c + rnd(-3, 3) });
-        vd.connect(o.detune); o.connect(vg); o.start(t); A.sources.push(o); return o;
+        const o = new OscillatorNode(ctx, { periodicWave: softWave(ctx, 'glottal'), frequency: mtof(m), detune: c + rnd(-3, 3) });
+        vd.connect(o.detune); dr.connect(o.detune); o.connect(vg); o.start(t); A.sources.push(o); return o;
       });
       return { vg, oscs };
     });
@@ -1223,7 +1246,7 @@ const BUILDERS = {
       A.motif = motif;
       const start = bar.t + beat * [0, 0.5, 1, 2][Math.floor(Math.random() * 4)];
       const f0 = mtof(notes[motif[0].step]), amp = 0.22, br = shaku ? 0.55 : 0.22;
-      const o = new OscillatorNode(ctx, { type: shaku ? 'sine' : 'triangle', frequency: f0 });
+      const o = new OscillatorNode(ctx, shaku ? { type: 'sine', frequency: f0 } : { periodicWave: softWave(ctx, 'flute'), frequency: f0 });
       const vib = new OscillatorNode(ctx, { type: 'sine', frequency: rnd(4.6, 5.8) }), vd = new GainNode(ctx, { gain: 0 });
       vib.connect(vd); vd.connect(o.detune);
       const tone = new GainNode(ctx, { gain: 0 }); o.connect(tone); tone.connect(bus);
@@ -1235,6 +1258,7 @@ const BUILDERS = {
       motif.forEach((nn, i) => {
         const f = mtof(notes[nn.step]), d = nn.dur * beat;
         if (i > 0) { o.frequency.setTargetAtTime(f, tm, 0.03); bp.frequency.setTargetAtTime(f, tm, 0.03); }
+        o.detune.setTargetAtTime(rnd(-6, 6), tm, 0.08);
         tone.gain.linearRampToValueAtTime(i === 0 ? amp : amp * 0.72, tm + 0.06);
         tone.gain.linearRampToValueAtTime(amp, tm + 0.16);
         ng.gain.linearRampToValueAtTime(amp * br * (i === 0 ? 1.6 : 1), tm + 0.05);
@@ -1290,7 +1314,7 @@ const BUILDERS = {
       let end = start;
       harm.forEach((h, hi) => {
         const amp = hi ? 0.1 : 0.15;
-        const src = new OscillatorNode(ctx, { type: 'sawtooth', frequency: mtof(notes[motif[0].step + h]) });
+        const src = new OscillatorNode(ctx, { periodicWave: softWave(ctx, 'glottal'), frequency: mtof(notes[motif[0].step + h]) });
         const glp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: fem ? 3200 : 2400, Q: 0.5 });
         const vib = new OscillatorNode(ctx, { type: 'sine', frequency: rnd(4.8, 5.6) }), vd = new GainNode(ctx, { gain: 0 });
         vib.connect(vd); vd.connect(src.detune);
@@ -1299,7 +1323,7 @@ const BUILDERS = {
         const vg = new GainNode(ctx, { gain: 0 }), pan = new StereoPannerNode(ctx, { pan: hi ? 0.35 : -0.15 });
         vg.connect(pan); pan.connect(bus);
         src.connect(glp);
-        const forms = [[1, 9], [0.45, 11], [0.2, 13]].map(([g, q], i) => {
+        const forms = [[1, fem ? 7 : 8], [0.45, fem ? 9 : 10], [0.2, 11]].map(([g, q], i) => {
           const f = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: F[motif[0].v][i], Q: q }), fg = new GainNode(ctx, { gain: g * 3 });
           glp.connect(f); bg.connect(f); f.connect(fg); fg.connect(vg); return f;
         });
@@ -1308,6 +1332,7 @@ const BUILDERS = {
         motif.forEach((nn, i) => {
           const d = nn.dur * beat, f = mtof(notes[nn.step + h]);
           if (i > 0) { src.frequency.setTargetAtTime(f, tm, 0.07); forms.forEach((fl, k) => fl.frequency.setTargetAtTime(F[nn.v][k], tm, 0.12)); }
+          src.detune.setTargetAtTime(rnd(-7, 7), tm, 0.2);   // piccole imprecisioni di intonazione, come una voce vera
           vg.gain.linearRampToValueAtTime(i === 0 ? amp : amp * 0.85, tm + (i === 0 ? 0.35 : 0.12));
           vg.gain.linearRampToValueAtTime(amp, tm + Math.max(0.36, d * 0.5));
           vd.gain.linearRampToValueAtTime(0, tm + 0.3);
@@ -1386,12 +1411,18 @@ const BUILDERS = {
   kalimba(ctx, L, A, t, eng) {
     const sr = ctx.sampleRate;
     const bus = new GainNode(ctx, { gain: 1 }); bus.connect(A.input);
+    const white = getNoise(sr, 'white');
     const pluck = (tm, midi, v, nodes) => {
       const f = mtof(midi);
+      const n = new AudioBufferSourceNode(ctx, { buffer: white }), nb = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 3200, Q: 1.2 }), ng = new GainNode(ctx, { gain: 0 });
+      n.connect(nb); nb.connect(ng); ng.connect(bus);
+      ng.gain.setValueAtTime(0, tm); ng.gain.linearRampToValueAtTime(0.05 * v, tm + 0.001); ng.gain.linearRampToValueAtTime(0, tm + 0.012);
+      n.start(tm, Math.random() * 7); n.stop(tm + 0.03); nodes.push(n);
       [[1, 1, 1.6], [5.9, 0.16, 0.12], [2, 0.07, 0.4]].forEach(([r, a, dec]) => {
         const fr = f * r; if (fr > sr * 0.45) return;
-        const o = new OscillatorNode(ctx, { type: 'sine', frequency: fr }), g = new GainNode(ctx, { gain: 0 });
+        const o = new OscillatorNode(ctx, { type: 'sine', frequency: fr * 1.012 }), g = new GainNode(ctx, { gain: 0 });
         o.connect(g); g.connect(bus);
+        o.frequency.setValueAtTime(fr * 1.012, tm); o.frequency.setTargetAtTime(fr, tm, 0.012);
         g.gain.setValueAtTime(0, tm); g.gain.linearRampToValueAtTime(a * v * 0.22, tm + 0.003); g.gain.setTargetAtTime(0, tm + 0.003, dec / 4);
         o.start(tm); o.stop(tm + dec * 1.8); nodes.push(o);
       });
@@ -1503,8 +1534,8 @@ const BUILDERS = {
     A.voices = [];
     for (let i = 0; i < 4; i++) {
       const f = mtof(chord.notes[i]), det = offs[i] * P.detune;
-      const saw = new OscillatorNode(ctx, { type: 'sawtooth', frequency: f, detune: det });
-      const tri = new OscillatorNode(ctx, { type: 'triangle', frequency: f, detune: det });
+      const saw = new OscillatorNode(ctx, { periodicWave: softWave(ctx, 'bright'), frequency: f, detune: det });
+      const tri = new OscillatorNode(ctx, { periodicWave: softWave(ctx, 'warm'), frequency: f, detune: det });
       const gs = new GainNode(ctx, { gain: P.wave === 'sawtooth' ? 0.55 : 0 });
       const gt = new GainNode(ctx, { gain: P.wave === 'sawtooth' ? 0 : 1 });
       const vg = new GainNode(ctx, { gain: i < P.voices ? 0.12 : 0 });
@@ -1840,39 +1871,76 @@ const BUILDERS = {
     const bus = new GainNode(ctx, { gain: 1 });
     const dry = new GainNode(ctx, { gain: 0.85 });
     const conv = new ConvolverNode(ctx, { buffer: getIR(sr) });
-    const wet = new GainNode(ctx, { gain: 0.25 });
+    const wet = new GainNode(ctx, { gain: 0.28 });
     bus.connect(dry); dry.connect(A.input); bus.connect(conv); conv.connect(wet); wet.connect(A.input);
-    const note = (nodes, out, ts, d, f1, f2, amp, vib) => {
-      const o = new OscillatorNode(ctx, { type: 'sine', frequency: f1 });
-      const g = new GainNode(ctx, { gain: 0 });
-      o.connect(g); g.connect(out);
-      o.frequency.setValueAtTime(f1, ts); o.frequency.linearRampToValueAtTime(f2, ts + d);
-      g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(amp, ts + Math.min(0.012, d / 3)); g.gain.linearRampToValueAtTime(0, ts + d);
-      o.start(ts); o.stop(ts + d + 0.02); nodes.push(o);
-      if (vib) {
-        const m = new OscillatorNode(ctx, { type: 'sine', frequency: vib[0] }), mg = new GainNode(ctx, { gain: vib[1] });
-        m.connect(mg); mg.connect(o.frequency); m.start(ts); m.stop(ts + d + 0.02); nodes.push(m);
+    // una nota: sinusoide con un filo di seconda armonica, intonazione che segue una curva (pts = [[tempo relativo 0..1, frequenza]])
+    const note = (nodes, out, ts, d, pts, amp, vib) => {
+      const o = new OscillatorNode(ctx, { type: 'sine', frequency: pts[0][1] }), o2 = new OscillatorNode(ctx, { type: 'sine', frequency: pts[0][1] * 2 });
+      const g = new GainNode(ctx, { gain: 0 }), g2 = new GainNode(ctx, { gain: 0.1 });
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out);
+      o.frequency.setValueAtTime(pts[0][1], ts); o2.frequency.setValueAtTime(pts[0][1] * 2, ts);
+      pts.slice(1).forEach(([x, f]) => { o.frequency.linearRampToValueAtTime(f, ts + x * d); o2.frequency.linearRampToValueAtTime(f * 2, ts + x * d); });
+      const att = Math.min(0.015, d / 4);
+      g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(amp, ts + att);
+      g.gain.linearRampToValueAtTime(amp * 0.75, ts + d * 0.7); g.gain.linearRampToValueAtTime(0, ts + d);
+      [o, o2].forEach(x => { x.start(ts); x.stop(ts + d + 0.02); nodes.push(x); });
+      if (vib) {   // trillo: modulazione rapida dell'intonazione
+        const m = new OscillatorNode(ctx, { type: 'sine', frequency: vib[0] }), mg = new GainNode(ctx, { gain: vib[1] }), mg2 = new GainNode(ctx, { gain: vib[1] * 2 });
+        m.connect(mg); mg.connect(o.frequency); m.connect(mg2); mg2.connect(o2.frequency);
+        m.start(ts); m.stop(ts + d + 0.02); nodes.push(m);
       }
     };
-    // tre tipi di frase: fischi a glissando, trillo, cinguettio rapido
+    const SPECIES = [
+      // merlo: note flautate e calde con glissati, chiuse da un breve cinguettio
+      (nodes, out, t0, amp) => {
+        let ts = t0; const n = 3 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          const f = rnd(1700, 2800), d = rnd(0.14, 0.32);
+          note(nodes, out, ts, d, [[0, f * rnd(0.85, 0.95)], [0.35, f * rnd(1.05, 1.15)], [1, f * rnd(0.9, 1)]], amp, Math.random() < 0.3 ? [rnd(25, 40), f * 0.02] : null);
+          ts += d + rnd(0.04, 0.1);
+        }
+        const k = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < k; i++) { const d = rnd(0.025, 0.045), f = rnd(4200, 6000); note(nodes, out, ts, d, [[0, f], [1, f * 0.8]], amp * 0.5); ts += d + 0.02; }
+        return ts;
+      },
+      // cinciallegra: "ti-ciu" ripetuto, nota alta e poi più bassa
+      (nodes, out, t0, amp) => {
+        let ts = t0; const hi = rnd(5200, 6200), lo = hi * rnd(0.65, 0.72), n = 3 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          note(nodes, out, ts, 0.07, [[0, hi], [1, hi * 0.97]], amp * 0.8); ts += 0.11;
+          note(nodes, out, ts, 0.1, [[0, lo * 1.04], [1, lo]], amp); ts += 0.16;
+        }
+        return ts;
+      },
+      // pettirosso: frase acuta e varia, note brevi con glissati rapidi e qualche trillo
+      (nodes, out, t0, amp) => {
+        let ts = t0; const n = 6 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < n; i++) {
+          const f = rnd(3000, 7000), d = rnd(0.03, 0.12), up = Math.random() < 0.5;
+          note(nodes, out, ts, d, [[0, f], [1, f * (up ? rnd(1.1, 1.35) : rnd(0.7, 0.9))]], amp * rnd(0.6, 1), Math.random() < 0.2 ? [rnd(30, 60), f * 0.03] : null);
+          ts += d + rnd(0.01, 0.06);
+        }
+        return ts;
+      },
+      // tortora lontana: tre "uu" gravi e morbidi
+      (nodes, out, t0, amp) => {
+        let ts = t0; const f = rnd(480, 580);
+        [[0.35, 1], [0.6, 1.04], [0.4, 0.98]].forEach(([d, k]) => { note(nodes, out, ts, d, [[0, f * k * 0.97], [0.3, f * k], [1, f * k * 0.94]], amp * 0.7); ts += d + 0.12; });
+        return ts;
+      }
+    ];
+    const WEIGHTS = [0.32, 0.28, 0.28, 0.12];
     const phrase = time => {
-      const nodes = [], pan = new StereoPannerNode(ctx, { pan: rnd(-0.8, 0.8) });
-      pan.connect(bus);
-      const amp = rnd(0.1, 0.25), kind = Math.random();
-      let ts = time;
-      if (kind < 0.4) {
-        const n = 2 + Math.floor(Math.random() * 3), base = rnd(2500, 4200);
-        for (let i = 0; i < n; i++) { const d = rnd(0.08, 0.2), up = Math.random() < 0.5; note(nodes, pan, ts, d, base * (up ? 0.85 : 1.15), base * (up ? 1.15 : 0.85), amp); ts += d + rnd(0.05, 0.12); }
-      } else if (kind < 0.65) {
-        const d = rnd(0.4, 0.9); note(nodes, pan, ts, d, rnd(3500, 5200), rnd(3300, 5000), amp * 0.8, [rnd(18, 28), rnd(250, 500)]); ts += d;
-      } else {
-        const n = 4 + Math.floor(Math.random() * 5);
-        for (let i = 0; i < n; i++) { const d = rnd(0.03, 0.06); note(nodes, pan, ts, d, rnd(5200, 6500), rnd(3300, 4000), amp * 0.9); ts += d + rnd(0.04, 0.08); }
-      }
+      const nodes = [], pan = new StereoPannerNode(ctx, { pan: rnd(-0.85, 0.85) });
+      // vicino o lontano: un uccello lontano è più piano e più ovattato
+      const far = Math.random(), lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 12000 - far * 7500, Q: 0.5 });
+      lp.connect(pan); pan.connect(bus);
+      let r = Math.random(), sp = 0; while (sp < 3 && r > WEIGHTS[sp]) { r -= WEIGHTS[sp]; sp++; }
+      const end = SPECIES[sp](nodes, lp, time, rnd(0.12, 0.24) * (1 - far * 0.6));
       nodes[nodes.length - 1].onended = () => { try { pan.disconnect(); } catch (e) {} };
-      return { nodes, dur: ts - time + 0.1 };
+      return { nodes, dur: end - time + 0.1 };
     };
-    eventScheduler(ctx, A, phrase, () => { const m = 60 / A.L.params.density; return expInterval(m, 0.6, m * 3); }, () => rnd(0.5, 2.5));
+    eventScheduler(ctx, A, phrase, () => { const m = 60 / A.L.params.density; return expInterval(m, 0.8, m * 3); }, () => rnd(0.5, 2.5));
     A.setParam = (k, L2) => { A.L = L2; if (k === 'density') A.cancelFuture(false); };
   },
 
@@ -3139,7 +3207,10 @@ function hideToast() { $('#toast').classList.remove('on'); }
 function bindUI() {
   $('#play').addEventListener('click', () => { playing ? stopSession(false) : startSession(); });
   const mv = $('#master'), mo = $('#master-out');
+  const paintMaster = () => mv.style.setProperty('--p', mv.value + '%');
+  paintMaster();
   mv.addEventListener('input', () => {
+    paintMaster();
     masterVol = mv.value / 100; mo.textContent = mv.value + '%';
     if (engine) smoothSet(engine.master.gain, masterVol, engine.ctx.currentTime, 0.05);
   });
